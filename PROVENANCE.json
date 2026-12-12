@@ -1,0 +1,29 @@
+{
+ "program": "ouroboros",
+ "lap": "LAP104N-EXEC1",
+ "artifact": "provenance for szl-nedo lane",
+ "upstream": {
+  "repo": "https://github.com/zhojyu/nedo",
+  "license": "Apache-2.0",
+  "head_verified": "df8f8945dabcc45cb35e5b664cddb71f00b40c61",
+  "paper": "https://zhoujingyu.com/nedo.pdf (released 2026-12-04)",
+  "authors": "Jingyu Zhou, Chenyang Zhou, Junjie Cao (DUT), Miles Macklin, Anka He Chen (NVIDIA)",
+  "training_code_released": false,
+  "pretrained_checkpoint": {
+   "path": "checkpoints/2026-12-05.pt",
+   "sha256": "2be06733c735120e89ad008b1a79e216290a3026db9b83d5cb6389e06b3c498f",
+   "size_mb": 1
+  }
+ },
+ "box_clone": "/home/stephen/szl_sims/lane_nedo/nedo (new lane dir, zero-stomp)",
+ "study_receipts": {
+  "lap104n": "wave-logs mesh/2026-12-08/ouroboros/frontier-push/lap104n-nedo-study/ commit 67c5d99528904a345742a738eacaec851483fe7c",
+  "amend1_blackwell_ruling": "same dir, commit 2c13e6301fc12df6dc573143588ce7fff3139618",
+  "nemo_response_recovered_sha256": "b79553ca87f5def0..."
+ },
+ "github_issues": {
+  "repo_creation_request": "https://github.com/szl-holdings/.github/issues/1123 (integration 403 disclosed, owner one-click)",
+  "sim_receipt_spec_v0": "https://github.com/szl-holdings/governed-receipt-spec/issues/69",
+  "burgers_first_gate": "https://github.com/szl-holdings/acoustic-validation/issues/28"
+ }
+}
