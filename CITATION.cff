@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "szl-nedo"
+abstract: "SZL NeDO - Blackwell-wired lane for the Neural Deformable Optimizer (upstream zhojyu/nedo, Apache-2.0): governed reproduction, simulation receipts, estate extensions. LAP104N/EXEC1 pre-registration."
+type: software
+authors:
+  - name: "SZL Holdings"
+repository-code: "https://github.com/szl-holdings/szl-nedo"
+license: Apache-2.0
