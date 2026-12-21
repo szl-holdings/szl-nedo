@@ -1,0 +1,11 @@
+{
+ "lap": "LAP139-NEDO-R10",
+ "utc_frozen": "2026-12-14T14:27:00Z",
+ "caps_sha256": "46e8cbe020257b60ffab234931452e8ae9cb5ab586ed4f025b06fa5a895a9a17",
+ "d9_coherence": "COHERENT",
+ "owner_adjudication": "Release on 4 passing caps (recommended) \u2014 the four enforced caps: inst_exceedance_cap 6447, batch_level_cap 15.32, drift_log_slope_cap 5e-5, drift_late_early_cap 1.666; amplitude ADVISORY",
+ "cohort": "the RECORDED fresh cohort runs 88031/88032/88033 (lap139r7 receipts stand) are RE-SCORED under the adjudicated caps v3 \u2014 no re-runs, no retroactive gate change: the release criteria changed by owner adjudication, the run evidence is unchanged",
+ "pass_criteria": "per seed: trainer health (TRAIN_V2_OK + loss_finite + zero quarantines/model_faults/rollbacks/numeric_failures) AND caps-v3 run_pass (4 enforced caps); release = AND over the 3 recorded seeds",
+ "on_pass": "A-lane: dryrun 88011 -> stress 88012 -> fault-injection -> 20k canary 88013 (caps v3) -> held-out eval >= 10/15 -> STAGED 500K V2 FIRE seed 88021 behind 40960 MiB 3x60s util<5 gates (owner pre-authorized) -> postfire adjudication with caps v3 (amplitude recorded advisory)",
+ "on_fail": "CHAIN_STOPS_FAIL_CLOSED, receipt, no fire"
+}
