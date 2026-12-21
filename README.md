@@ -1,40 +1,52 @@
+---
+license: apache-2.0
+tags:
+- szl-holdings
+- nedo
+- neural-deformable-optimizer
+- governed-reproduction
+---
+
 # szl-nedo
 
-SZL NeDO — Blackwell-wired lane for the Neural Deformable Optimizer.
+SZL NeDO: the Blackwell-wired lane for the Neural Deformable Optimizer. Backend (trainer, gates, tests, CI) and frontend (this card + the proof index) are wired in this repo; the Hugging Face mirror is [SZLHOLDINGS/szl-nedo](https://huggingface.co/SZLHOLDINGS/szl-nedo).
 
-Upstream: [zhojyu/nedo](https://github.com/zhojyu/nedo) (Apache-2.0), paper [zhoujingyu.com/nedo.pdf](https://zhoujingyu.com/nedo.pdf). Study receipt: wave-logs mesh/2026-12-08/ouroboros/frontier-push/lap104n-nedo-study/ (commit 67c5d995) + AMEND1 (commit 2c13e630, owner ruling: everything wired to Blackwell).
+Upstream: [zhojyu/nedo](https://github.com/zhojyu/nedo) (Apache-2.0), paper [zhoujingyu.com/nedo.pdf](https://zhoujingyu.com/nedo.pdf). The upstream project is not authored by SZL Holdings; upstream releases an inference-only implementation, the training loop here is an independent rebuild from the paper + appendix.
 
-## Scope and data boundary
+## The lane (backend)
 
-The lane covers governed NeDO reproduction, a training-loop rebuild, simulation receipts, and gated estate extensions. Its clinical status is UNKNOWN: the excerpt does not describe it as non-clinical or state a patient-data/PHI policy.
+- `lane/train_nedo_v2_tel.py`: the production trainer (rev63, sha16 2e626308d16089c0). Fail-closed by construction: state guards, hard caps, clamp-storm abort, periodic + on-abort checkpointing.
+- `lane/test_accumulator_bound_r23_ci.py`: the gate-1 accumulator-bound tests, run in CI on every push and PR (`.github/workflows/lane-tests.yml`).
+- `lane/analysis/`: the cap-coherence gate scorer, run health checker, held-out eval and eval checker, and the owner-adjudicated caps v3 + preregistration.
+- `lane/lap139r10_chain.sh`, `lane/lap139r10b_continuation.sh`: the preregistered verification chain (caps freeze, cohort re-score, dryrun, stress, fault battery, canary, held-out eval, staged fire).
+- `lane/r23_patch.py`, `lane/r23_patch2.py`: the exact-match patch record of the R23 accumulator-bound fix (auditable diff history).
 
-## What this lane does
+## Proof (frontend)
 
-1. Governed reproduction of NeDO on the owner Blackwell (98GB RTX PRO 6000), wired via szl-gpu-bridge DSSE job specs. Salad is dropped from this lane per owner ruling.
-2. Rebuild of the training loop from the paper + appendix (upstream releases a simplified inference-only implementation; training code is NOT released).
-3. Simulation receipts for every run (proposed governed receipt type v0: residual curve with Merkle root, DAT truncation count + magnitude, weights/scene sha256, energy monotonicity, ABSTAIN on truncation-rate threshold).
-4. Estate extensions per LAP104N evolution plan (Burgers first gate, PDE path, cosmos solver service once reproduction PASSes).
+See [lane/PROOF.md](lane/PROOF.md): the full receipt ladder R1 through R23 with wave-logs commits, the 500K fire and fail-closed abort verdict, both Kimi adjudication nonces, the R23 root cause and fix, and the honest status line. Every claim is receipted in the private dataset SZLHOLDINGS/wave-logs with byte-exact readback verification.
+
+Key facts, honestly stated:
+
+1. The training environment learns: 500-step probe loss 2027.61 to 173.48; 20K canary median loss 205 to 56, zero faults.
+2. The first 500K fired (owner-adjudicated) and self-aborted fail-closed at step 30839: a 0.1199 m correction breached the 0.1 m hard cap at the horizon-64 unlock. No checkpoint existed. The fail-closed design worked as intended.
+3. Root cause was the unbounded log_scale accumulator. The R23 fix bounds it persistently at log(CORRECTION_CAP); the breach is structurally unreachable now. Gate-1 tests prove it.
+4. No model weights exist yet. The fresh 500K on the fixed trainer fires only after the validation gates pass. When it does, checkpoints land every 5000 steps.
 
 ## Guards (fail-closed)
 
 - Numerics pinned to the paper regime: bf16/fp32 accumulation, no FP8 paths.
-- Per-run receipts: hardware, CUDA/Warp versions, numerical config.
-- Residual-parity check against the paper's published curves required for PASS; parity miss = receipted STOP.
-- FIRE_LOCK / VRAM / tenant discipline: the Blackwell runs tenants; the dojo chain owns fires; seats report.
-- No gate loosening, anywhere, ever.
+- Per-run receipts: hardware, CUDA/Warp versions, numerical config, seeds, schedule.
+- Hard caps: correction 0.1 m, model output bound 0.5 m, raw_max hard gate; clamp-storm abort (TRAIN_V2_FAIL_REV63_CLAMP_STORM).
+- Owner-adjudicated caps v3 gate every release; no gate loosening, anywhere, ever.
+- The Blackwell runs tenants; fires are gated and receipted.
+
+## Scope and data boundary
+
+Governed NeDO reproduction, training-loop rebuild, simulation receipts, and gated estate extensions. Clinical status UNKNOWN: this lane is simulation research; no patient data, no PHI, no clinical claims.
 
 ## Provenance
 
-See PROVENANCE.json. Upstream HEAD verified: df8f8945dabcc45cb35e5b664cddb71f00b40c61. Checkpoint sha256: see PROVENANCE.json.
-
-## Status
-
-LAP104N-EXEC1 (2026-12-08): lane bootstrapped. Upstream cloned to the box lane dir, checkpoint sha-verified, lane venv bootstrapping (warp-lang + torch), GitHub issues filed (.github #1123 repo creation blocked by integration 403, owner one-click; governed-receipt-spec #69 sim receipt v0; acoustic-validation #28 Burgers gate).
-
-
-## What this is NOT
-
-- It is not an upstream training-code release; upstream provides a simplified inference-only implementation, and training code is not released.
-- It is not an FP8 or Salad lane; numerics are pinned to bf16/fp32 accumulation, and Salad is dropped by owner ruling.
-- It is not a PASS without residual parity against the paper's published curves; a parity miss is a receipted STOP.
-- It is not a cosmos solver service before reproduction PASSes; that extension follows a passing reproduction.
+- Study receipt: wave-logs mesh/2026-12-08/ouroboros/frontier-push/lap104n-nedo-study/ (commit 67c5d995) + AMEND1 (2c13e630, owner ruling: everything wired to Blackwell).
+- Pre-registration: [PREREGISTRATION-blackwell-repro.md](PREREGISTRATION-blackwell-repro.md).
+- Receipt ladder: [lane/PROOF.md](lane/PROOF.md).
+- This repo is the source of truth; the HF repo is its mirror.
