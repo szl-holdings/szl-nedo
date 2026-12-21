@@ -32,6 +32,14 @@ Key facts, honestly stated:
 3. Root cause was the unbounded log_scale accumulator. The R23 fix bounds it persistently at log(CORRECTION_CAP); the breach is structurally unreachable now. Gate-1 tests prove it.
 4. No model weights exist yet. The fresh 500K on the fixed trainer fires only after the validation gates pass. When it does, checkpoints land every 5000 steps.
 
+## Limitations
+
+- No model weights have been produced yet; this repository contains code, tests, and receipts, not trained artifacts.
+- The training loop is an independent rebuild from the paper and appendix, not upstream code; upstream releases inference-only.
+- Simulation research only. Clinical status UNKNOWN; not a medical device; no patient data, no PHI, no clinical claims.
+- The caps and gates are calibrated on this lane's recorded cohorts; the amplitude limb is advisory per the owner-adjudicated one-attempt rule.
+- Receipts live in the private dataset SZLHOLDINGS/wave-logs; public readers see this index, not the underlying corpus.
+
 ## Guards (fail-closed)
 
 - Numerics pinned to the paper regime: bf16/fp32 accumulation, no FP8 paths.
