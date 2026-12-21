@@ -15,5 +15,5 @@ tr_src = open(os.path.join(HERE, 'train_nedo_v2_tel.py')).read()
 assert 'TRAIN_V2_FAIL_REV63_CLAMP_STORM' in tr_src, 'T5A_TRAINER_FAIL'
 assert 'clamp_active' in tr_src, 'T5B_TRAINER_FAIL'
 assert 'save_ckpt' in tr_src, 'T5C_TRAINER_FAIL'
-assert 'clamp_max(MAX_LOG_SCALE)' in tr_src, 'T5D_TRAINER_FAIL'
+assert 'LOG_SCALE_CAP = math.log(0.1)' in tr_src, 'T5D_TRAINER_FAIL'
 print('R23_GATE1_ALL_TESTS_PASS')
