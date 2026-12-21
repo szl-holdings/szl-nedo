@@ -1,0 +1,15 @@
+import hashlib
+T = '/home/stephen/szl_sims/lane_nedo/train_nedo_v2_tel.py'
+def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
+def edit(path, old, new, tag, expect):
+    s = open(path).read()
+    n = s.count(old)
+    assert n == expect, 'MATCH_FAIL ' + tag + ' count=' + str(n) + ' expected=' + str(expect)
+    open(path, 'w').write(s.replace(old, new))
+    print('PATCH_OK', tag)
+edit(T, '            Path(args.receipt).write_text(json.dumps(receipt, indent=2))' + chr(10) + '            raise SystemExit(json.dumps(receipt))', '            Path(args.receipt).write_text(json.dumps(receipt, indent=2))' + chr(10) + '            save_ckpt(' + chr(39) + 'abort' + chr(39) + ')' + chr(10) + '            raise SystemExit(json.dumps(receipt))', 'T6', 2)
+edit(T, '        records.append({' + chr(39) + 'step' + chr(39) + ': step, ' + chr(39) + 'lr' + chr(39) + ': lr, ' + chr(39) + 'used' + chr(39) + ': used,', '        step_clamp_active = counters[' + chr(39) + 'clamp_activations' + chr(39) + '] > step_clamp_prev' + chr(10) + '        step_clamp_prev = counters[' + chr(39) + 'clamp_activations' + chr(39) + ']' + chr(10) + '        clamp_streak = clamp_streak + 1 if step_clamp_active else 0' + chr(10) + '        clamp_window.append(1 if step_clamp_active else 0)' + chr(10) + '        if len(clamp_window) > 1000:' + chr(10) + '            clamp_window.pop(0)' + chr(10) + '        if clamp_streak > 100 or (len(clamp_window) >= 1000 and sum(clamp_window) > 10):' + chr(10) + '            receipt = {' + chr(39) + 'status' + chr(39) + ': ' + chr(39) + 'TRAIN_V2_FAIL_REV63_CLAMP_STORM' + chr(39) + ', ' + chr(39) + 'step' + chr(39) + ': step, ' + chr(39) + 'counters' + chr(39) + ': counters,' + chr(10) + '                       ' + chr(39) + 'clamp_streak' + chr(39) + ': clamp_streak, ' + chr(39) + 'clamp_window_sum' + chr(39) + ': sum(clamp_window),' + chr(10) + '                       ' + chr(39) + 'schedule_steps' + chr(39) + ': schedule_steps, ' + chr(39) + 'gate_spec_version' + chr(39) + ': GATE_SPEC_VERSION}' + chr(10) + '            Path(args.receipt).write_text(json.dumps(receipt, indent=2))' + chr(10) + '            save_ckpt(' + chr(39) + 'abort' + chr(39) + ')' + chr(10) + '            raise SystemExit(json.dumps(receipt))' + chr(10) + '        records.append({' + chr(39) + 'step' + chr(39) + ': step, ' + chr(39) + 'lr' + chr(39) + ': lr, ' + chr(39) + 'used' + chr(39) + ': used,', 'T7', 1)
+edit(T, '                        ' + chr(39) + 'clamped' + chr(39) + ': step_clamped, ' + chr(39) + 'fault' + chr(39) + ': model_fault,', '                        ' + chr(39) + 'clamped' + chr(39) + ': step_clamped, ' + chr(39) + 'fault' + chr(39) + ': model_fault, ' + chr(39) + 'clamp_active' + chr(39) + ': step_clamp_active,', 'T8', 1)
+edit(T, '            print(json.dumps(records[-1]), flush=True)', '            print(json.dumps(records[-1]), flush=True)' + chr(10) + '        if step % 5000 == 4999:' + chr(10) + '            save_ckpt(' + chr(39) + 'p' + chr(39) + ' + str((step // 5000) % 3))', 'T9', 1)
+print('NEW_SHA trainer', sha(T))
+print('R23_PATCH2_COMPLETE')
