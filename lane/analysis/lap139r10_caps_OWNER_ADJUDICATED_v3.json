@@ -1,0 +1,146 @@
+{
+ "name": "LAP139-R10 owner-adjudicated cap set v3 (amplitude advisory)",
+ "owner_authorization": "verbatim 2026-12-13: i give you full green light do what you recommend adopt the recommended caps and re-arm; owner notified of the falsifier event and the re-derivation",
+ "v1_falsifier_event": {
+  "seed": 88003,
+  "worst_stream_max_z": 468.26,
+  "v1_cap": 419.88,
+  "per_stream_z": [
+   79.68,
+   73.11,
+   132.82,
+   123.08,
+   122.34,
+   104.46,
+   173.67,
+   87.06,
+   82.28,
+   88.9,
+   127.09,
+   468.26
+  ],
+  "trainer_health": "TRAIN_V2_OK loss 595->262 raw_max_max 0.028m zero fault counters",
+  "adjudication": "healthy falsifier rejected the v1 calibration; 468 < mild_spikes pathology min 543.76"
+ },
+ "derivation": "A_abs_cap re-anchored to the pathology band lower edge (mild_spikes calibration min 543.76) minus ~8 pct margin = 500.0 (NOT a mere raise: re-anchored to the separation boundary after the falsifier rejected the 1.5x-margin heuristic); all other caps unchanged (passed on every healthy run incl. the falsifier run)",
+ "inst_exceedance_cap": 6447.0,
+ "batch_level_cap": 15.32,
+ "drift_log_slope_cap": 5e-05,
+ "drift_late_early_cap": 1.666,
+ "spike_fraction_cap": 0.15,
+ "q4_count_cap": 1700,
+ "recovery_rate_floor": 0.9,
+ "expected_spike_count": 454,
+ "never_recovered_cap": 50,
+ "per_seed_fpr": 0.05,
+ "n_seeds": 3,
+ "familywise_fpr_bound": 0.15,
+ "batch_cusum_h": 200.0,
+ "minimum_power_amplitude_kinds": 0.99,
+ "max_detection_delay_steps": 50,
+ "measured_null_max": {
+  "worst_stream_max_z": 279.92,
+  "total_exceedances_z_gt_6": 4298,
+  "level_max_excess_mad": 10.21,
+  "log_slope": -2.43e-05,
+  "late_early_ratio": 1.1109
+ },
+ "one_attempt_rule": "ONE re-derivation (this one). A second healthy falsifier event (fresh healthy seed exceeding A_abs_cap 500 with clean trainer health) = the amplitude statistic is not confirmatory-grade on real data -> CHAIN_STOPS for owner adjudication, no further cap changes.",
+ "disclosures": "exceedance count is a SUPPLEMENT; drift limb bounds the UPWARD direction (synthetic downward drift at-chance on real data); familywise 0.1426 at per-seed 0.05 over 3 seeds, bound 0.15; the healthy amplitude tail is unbounded in principle \u2014 the 500 cap trades a stated false-pass risk on the heaviest healthy tails against keeping full pathology detection",
+ "coherence": {
+  "measured_inputs": {
+   "per_instance_steps": 40000,
+   "q4_share": [
+    0.2461,
+    0.2744,
+    0.2619
+   ],
+   "per_seed_fpr_example": 0.062,
+   "n_seeds": 3,
+   "healthy_batch_cusum_median": 133.877
+  },
+  "checks": [
+   {
+    "check": "volume_x_share_vs_q4_count",
+    "seed_index": 0,
+    "share": 0.2461,
+    "implied_q4_permitted": 1476.6,
+    "q4_cap": 1700,
+    "coherent": true,
+    "ratio_over_cap": 0.87,
+    "implied_spike_fraction_for_coherence": 0.17269
+   },
+   {
+    "check": "volume_x_share_vs_q4_count",
+    "seed_index": 1,
+    "share": 0.2744,
+    "implied_q4_permitted": 1646.4,
+    "q4_cap": 1700,
+    "coherent": true,
+    "ratio_over_cap": 0.97,
+    "implied_spike_fraction_for_coherence": 0.15488
+   },
+   {
+    "check": "volume_x_share_vs_q4_count",
+    "seed_index": 2,
+    "share": 0.2619,
+    "implied_q4_permitted": 1571.4,
+    "q4_cap": 1700,
+    "coherent": true,
+    "ratio_over_cap": 0.92,
+    "implied_spike_fraction_for_coherence": 0.16228
+   },
+   {
+    "check": "recovery_floor_implies_tail",
+    "implied_tail": 45.4,
+    "never_recovered_cap": 50,
+    "coherent": true,
+    "note": "recovery rate and never-recovered are one identity; carrying both with inconsistent values is a duplicate-by-identity defect (rev7 v6 sec 2)"
+   },
+   {
+    "check": "per_seed_fpr_to_familywise",
+    "per_seed_fpr": 0.05,
+    "n_seeds": 3,
+    "familywise": 0.1426,
+    "declared_bound": 0.15,
+    "coherent": true,
+    "note": "confirmatory-level bounds require family-wise control, not per-seed (v6 req 2)"
+   },
+   {
+    "check": "cusum_h_vs_healthy_null",
+    "h": 200.0,
+    "healthy_null_median": 133.877,
+    "coherent": true,
+    "note": "h below the healthy null median alarms in healthy runs (v6 req 4: h=5.0 alarms in 1.00 of every class including healthy)"
+   }
+  ],
+  "overall": "COHERENT"
+ },
+ "owner_adjudication": "verbatim 2026-12-13 via seat adjudication question: Release on 4 passing caps (recommended); the preregistered one-attempt rule escalated the second falsifier event to the owner; the owner released on the four consistently-passing caps",
+ "advisory_amplitude_cap": 500.0,
+ "advisory_amplitude_note": "ADVISORY ONLY, never gating: the amplitude limb failed its own healthy falsifier twice (88003: 468.26 vs 419.88; 88031: 545.81 vs 500.0, inside the synthetic mild_spikes band min 543.76, scene aaron_013__top_jacket__140_140_01 vs 128_128_01 for the first event); the healthy real tail overlaps the synthetic pathology band, so the limb is not confirmatory-grade on real data; values recorded in every gate score",
+ "v2_falsifier_event": {
+  "seed": 88031,
+  "worst_stream_max_z": 545.81,
+  "cap": 500.0,
+  "scene": "aaron_013__top_jacket__140_140_01",
+  "budget": 10,
+  "horizon": 1,
+  "steps": "49-54",
+  "trainer_health": "TRAIN_V2_OK loss 1211->187 improving, zero fault counters, raw_max_max 0.027m",
+  "per_stream_z": [
+   153.72,
+   545.81,
+   120.17,
+   208.64,
+   205.11,
+   151.67,
+   161.22,
+   99.49,
+   170.25,
+   259.82,
+   292.46,
+   96.06
+  ]
+ }
+}
