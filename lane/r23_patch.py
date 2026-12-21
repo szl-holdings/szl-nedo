@@ -1,0 +1,31 @@
+import hashlib, shutil, sys
+BASE = '/home/stephen/szl_sims/lane_nedo'
+T = BASE + '/train_nedo_v2_tel.py'
+F = BASE + '/nedo/nedo/nn/fused.py'
+N = BASE + '/nedo/nedo/nn/network.py'
+def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
+for p in (T, F, N):
+    shutil.copyfile(p, p + '.orig_r23')
+def edit(path, old, new, tag):
+    s = open(path).read()
+    n = s.count(old)
+    assert n == 1, 'MATCH_FAIL ' + tag + ' count=' + str(n)
+    open(path, 'w').write(s.replace(old, new))
+    print('PATCH_OK', tag)
+edit(F, 'MIN_LOG_SCALE = tl.constexpr(-20.0)', 'MIN_LOG_SCALE = tl.constexpr(-20.0)' + chr(10) + 'MAX_LOG_SCALE = tl.constexpr(-2.302585092994046)  # R23 persistent accumulator bound (Kimi SZL-KIMI-LAP139-R23)', 'F1')
+edit(F, '    log_scale = tl.maximum(tl.load(LS + col, col < 3, 0.0) + (2.0 * libdevice.tanh(z * 0.5) - 1.0), MIN_LOG_SCALE)', '    log_scale = tl.minimum(tl.maximum(tl.load(LS + col, col < 3, 0.0) + (2.0 * libdevice.tanh(z * 0.5) - 1.0), MIN_LOG_SCALE), MAX_LOG_SCALE)', 'F2')
+edit(N, 'MIN_LOG_SCALE = -20.0', 'MIN_LOG_SCALE = -20.0' + chr(10) + 'MAX_LOG_SCALE = -2.302585092994046  # R23 persistent accumulator bound (Kimi SZL-KIMI-LAP139-R23-ACCUMULATOR-FIX-20261221)', 'N1')
+edit(N, '            log_scale = (history.log_scale + controller.to(history.log_scale.dtype)).clamp_min(MIN_LOG_SCALE)', '            log_scale = (history.log_scale + controller.to(history.log_scale.dtype)).clamp_min(MIN_LOG_SCALE).clamp_max(MAX_LOG_SCALE)', 'N2')
+edit(T, 'LOG_SCALE_CAP = math.log(0.5)', 'LOG_SCALE_CAP = math.log(0.1)  # R23: stored-history bound aligned to CORRECTION_CAP (Kimi SZL-KIMI-LAP139-R23-ACCUMULATOR-FIX-20261221)', 'T1')
+edit(T, chr(39) + 'accumulated controller (history.log_scale + controller per iteration, clamp_min -20, NO upper bound); ' + chr(39), chr(39) + 'accumulated controller (history.log_scale + controller per iteration, clamp_min -20, clamp_max log(CORRECTION_CAP) per R23 persistent accumulator bound, Kimi nonce SZL-KIMI-LAP139-R23-ACCUMULATOR-FIX-20261221); ' + chr(39), 'T2')
+edit(T, '    counters = {' + chr(39) + 'state_guard_skips' + chr(39) + ': 0,', '    counters = {' + chr(39) + 'clamp_activations' + chr(39) + ': 0, ' + chr(39) + 'state_guard_skips' + chr(39) + ': 0,', 'T3')
+edit(T, '    snapshot = None' + chr(10) + '    fault_steps = []' + chr(10) + '    raw_max_hist = []', '    snapshot = None' + chr(10) + '    fault_steps = []' + chr(10) + '    raw_max_hist = []' + chr(10) + '    step_clamp_prev = 0' + chr(10) + '    clamp_streak = 0' + chr(10) + '    clamp_window = []' + chr(10) + '    def save_ckpt(tag):' + chr(10) + '        torch.save({' + chr(39) + 'network' + chr(39) + ': {k: v.detach().cpu().clone() for k, v in network.state_dict().items()},' + chr(10) + '                    ' + chr(39) + 'step' + chr(39) + ': step, ' + chr(39) + 'counters' + chr(39) + ': dict(counters), ' + chr(39) + 'args' + chr(39) + ': vars(args), ' + chr(39) + 'tag' + chr(39) + ': tag},' + chr(10) + '                   args.out + ' + chr(39) + '.ckpt_' + chr(39) + ' + tag + ' + chr(39) + '.pt' + chr(39) + ')', 'T4')
+edit(T, '            if ls_val is not None:' + chr(10) + '                step_ls_max = ls_val if step_ls_max is None else max(step_ls_max, ls_val)', '            if ls_val is not None:' + chr(10) + '                if ls_val >= LOG_SCALE_CAP - 1e-6:' + chr(10) + '                    counters[' + chr(39) + 'clamp_activations' + chr(39) + '] += 1' + chr(10) + '                step_ls_max = ls_val if step_ls_max is None else max(step_ls_max, ls_val)', 'T5')
+edit(T, '            Path(args.receipt).write_text(json.dumps(receipt, indent=2))' + chr(10) + '            raise SystemExit(json.dumps(receipt))', '            Path(args.receipt).write_text(json.dumps(receipt, indent=2))' + chr(10) + '            save_ckpt(' + chr(39) + 'abort' + chr(39) + ')' + chr(10) + '            raise SystemExit(json.dumps(receipt))', 'T6')
+edit(T, '        records.append({' + chr(39) + 'step' + chr(39) + ': step, ' + chr(39) + 'lr' + chr(39) + ': lr, ' + chr(39) + 'used' + chr(39) + ': used,', '        step_clamp_active = counters[' + chr(39) + 'clamp_activations' + chr(39) + '] > step_clamp_prev' + chr(10) + '        step_clamp_prev = counters[' + chr(39) + 'clamp_activations' + chr(39) + ']' + chr(10) + '        clamp_streak = clamp_streak + 1 if step_clamp_active else 0' + chr(10) + '        clamp_window.append(1 if step_clamp_active else 0)' + chr(10) + '        if len(clamp_window) > 1000:' + chr(10) + '            clamp_window.pop(0)' + chr(10) + '        if clamp_streak > 100 or (len(clamp_window) >= 1000 and sum(clamp_window) > 10):' + chr(10) + '            receipt = {' + chr(39) + 'status' + chr(39) + ': ' + chr(39) + 'TRAIN_V2_FAIL_REV63_CLAMP_STORM' + chr(39) + ', ' + chr(39) + 'step' + chr(39) + ': step, ' + chr(39) + 'counters' + chr(39) + ': counters,' + chr(10) + '                       ' + chr(39) + 'clamp_streak' + chr(39) + ': clamp_streak, ' + chr(39) + 'clamp_window_sum' + chr(39) + ': sum(clamp_window),' + chr(10) + '                       ' + chr(39) + 'schedule_steps' + chr(39) + ': schedule_steps, ' + chr(39) + 'gate_spec_version' + chr(39) + ': GATE_SPEC_VERSION}' + chr(10) + '            Path(args.receipt).write_text(json.dumps(receipt, indent=2))' + chr(10) + '            save_ckpt(' + chr(39) + 'abort' + chr(39) + ')' + chr(10) + '            raise SystemExit(json.dumps(receipt))' + chr(10) + '        records.append({' + chr(39) + 'step' + chr(39) + ': step, ' + chr(39) + 'lr' + chr(39) + ': lr, ' + chr(39) + 'used' + chr(39) + ': used,', 'T7')
+edit(T, '                        ' + chr(39) + 'clamped' + chr(39) + ': step_clamped, ' + chr(39) + 'fault' + chr(39) + ': model_fault,', '                        ' + chr(39) + 'clamped' + chr(39) + ': step_clamped, ' + chr(39) + 'fault' + chr(39) + ': model_fault, ' + chr(39) + 'clamp_active' + chr(39) + ': step_clamp_active,', 'T8')
+edit(T, '            print(json.dumps(records[-1]), flush=True)', '            print(json.dumps(records[-1]), flush=True)' + chr(10) + '        if step % 5000 == 4999:' + chr(10) + '            save_ckpt(' + chr(39) + 'p' + chr(39) + ' + str((step // 5000) % 3))', 'T9')
+print('NEW_SHA trainer', sha(T))
+print('NEW_SHA fused', sha(F))
+print('NEW_SHA network', sha(N))
+print('R23_PATCH_COMPLETE')
